@@ -26,8 +26,6 @@ permissions:
 
 jobs:
   deploy:
-    needs:
-      - release
     uses: $/.github/workflows/deploy.yml
     with:
       dir: "deploy/image-sync"
