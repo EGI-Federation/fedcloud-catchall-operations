@@ -3,7 +3,7 @@ terraform {
   backend "s3" {
     bucket = "fedcloud-catchall-ops"
     endpoints = {
-      s3 = "https://object-store.brno.openstack.cloud.e-infra.cz/"
+      s3 = "https://s3.ops.fedcloud.eu/"
     }
     key = "cloud-info.tfstate" # Name of the tfstate file
     # settings to make this work in a non AWS endpoint
