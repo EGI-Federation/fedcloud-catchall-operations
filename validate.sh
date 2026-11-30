@@ -6,8 +6,8 @@ exit_value=0
 
 # Get all VOs names
 VO_LIST=$(mktemp)
-curl --silent "https://lavoisier-prod.dyn.cloud.e-infra.cz/lavoisier/VoList?accept=json" |
-	jq -r ".data[].name" >"$VO_LIST"
+curl --silent "https://is.cloud.egi.eu/vos/" | \
+	jq -r ".[]" >"$VO_LIST"
 
 # Get fedcloudclient sites
 FEDCLOUD_CLI_SITES=$(mktemp)
