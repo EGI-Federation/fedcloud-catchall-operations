@@ -6,7 +6,7 @@ exit_value=0
 
 # Get all VOs names
 VO_LIST=$(mktemp)
-curl --silent "https://is.cloud.egi.eu/vos/" | \
+curl --silent "https://is.cloud.egi.eu/vos/" |
 	jq -r ".[]" >"$VO_LIST"
 
 # Get fedcloudclient sites
