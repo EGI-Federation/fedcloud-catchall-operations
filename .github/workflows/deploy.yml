@@ -36,6 +36,8 @@ permissions:
   issues: write
   contents: read
   pull-requests: write
+  # read the commit statuses posted by the VMs with the deployment result
+  statuses: read
 
 jobs:
   terraform:
@@ -95,6 +97,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           INPUTS_DIR: ${{ inputs.dir }}
           INPUTS_TAGS: ${{ inputs.tags }}
+          INPUTS_ENV: ${{ inputs.env }}
           NSUPDATE_HOST: ${{ inputs.hostname }}
         run: |
           cd "${INPUTS_DIR}"
@@ -105,7 +108,8 @@ jobs:
           sed -i -e "s/%SHORT_REF%/$(git rev-parse --short HEAD)/" cloud-init.yaml
           sed -i -e "s#%SLACK_WEBHOOK_URL%#$SLACK_WEBHOOK_URL#" cloud-init.yaml
           sed -i -e "s/%FEDCLOUD_LOCKER_TOKEN%/$FEDCLOUD_LOCKER_TOKEN/" cloud-init.yaml
-          sed -i -e "s/%CLOUDS_YAML%/$(base64 -w 0 < clouds.yaml)/" cloud-init.yaml
+          sed -i -e "s/%CONTEXT%/deploy-${INPUTS_ENV}/" cloud-init.yaml
+          sed -i -e "s#%RUN_URL%#${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}#" cloud-init.yaml
           sed -i -e "s/%NSUPDATE_HOST%/${NSUPDATE_HOST}/" cloud-init.yaml
       - name: terraform plan
         id: plan
@@ -162,63 +166,30 @@ jobs:
           INPUTS_DIR: ${{ inputs.dir }}
           AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
           AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY}}
-      - name: Get VM ID
-        id: terraform-vm-id
+      - name: Wait for the deployment result
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          cd "${INPUTS_DIR}"
-          terraform output -raw instance-id
         env:
-          INPUTS_DIR: ${{ inputs.dir }}
-      - name: Re-configure providers access
-        env:
-          CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-          INPUTS_DIR: ${{ inputs.dir }}
+          GH_TOKEN: ${{ github.token }}
+          CONTEXT: "deploy-${{ inputs.env }}"
         run: |
-          # using parametric scopes to only have access to cloud.egi.eu VO
-          SCOPE="openid%20email%20profile%20voperson_id"
-          SCOPE="$SCOPE%20eduperson_entitlement:urn:mace:egi.eu:group:cloud.egi.eu:role=vm_operator#aai.egi.eu"
-          SCOPE="$SCOPE%20eduperson_entitlement:urn:mace:egi.eu:group:cloud.egi.eu:role=member#aai.egi.eu"
-          SCOPE="$SCOPE%20entitlements:urn:mace:egi.eu:group:cloud.egi.eu:role=vm_operator#aai.egi.eu"
-          SCOPE="$SCOPE%20entitlements:urn:mace:egi.eu:group:cloud.egi.eu:role=member#aai.egi.eu"
-          OIDC_TOKEN=$(curl -X POST "https://aai.egi.eu/auth/realms/egi/protocol/openid-connect/token" \
-                            -d "grant_type=client_credentials&client_id=$CLIENT_ID&scope=$SCOPE&client_secret=$CLIENT_SECRET" \
-                          | jq -r ".access_token")
-          echo "::add-mask::$OIDC_TOKEN"
-          cd "${INPUTS_DIR}"
-          cp ../clouds.yaml .
-          BACKEND_SITE="$(yq -r .clouds.backend.site clouds.yaml)"
-          BACKEND_VO="$(yq -r .clouds.backend.vo clouds.yaml)"
-          BACKEND_OS_TOKEN="$(fedcloud openstack token issue --oidc-access-token "$OIDC_TOKEN" \
-                                                             --site "$BACKEND_SITE" --vo "$BACKEND_VO" -j | jq -r '.[0].Result.id')"
-          echo "::add-mask::$BACKEND_OS_TOKEN"
-          echo "BACKEND_OS_TOKEN=$BACKEND_OS_TOKEN" >> "$GITHUB_ENV"
-          sed -i -e "s/backend_secret/$BACKEND_OS_TOKEN/" clouds.yaml
-          mkdir -p ~/.config/openstack
-          touch ~/.config/openstack/secure.yaml
-      - name: Get the status file from swift
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60
-        with:
-          timeout_minutes: 10
-          max_attempts: 30
-          retry_wait_seconds: 60
-          command: >
-            pushd "${{ inputs.dir }}" \
-              && openstack --os-cloud backend \
-                --os-token "$BACKEND_OS_TOKEN" object save fedcloud-catchall \
-                 "${{ steps.terraform-vm-id.outputs.stdout }}" \
-              && openstack --os-cloud backend \
-                --os-token "$BACKEND_OS_TOKEN" object delete \
-                fedcloud-catchall "${{ steps.terraform-vm-id.outputs.stdout }}"
-      - name: Look for errors
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          cd "${INPUTS_DIR}"
-          # show the status in the build log
-          cat "${STEPS_TERRAFORM_VM_ID_OUTPUTS_STDOUT}"
-          grep -v "error" "${STEPS_TERRAFORM_VM_ID_OUTPUTS_STDOUT}"
-        env:
-          INPUTS_DIR: ${{ inputs.dir }}
-          STEPS_TERRAFORM_VM_ID_OUTPUTS_STDOUT: ${{ steps.terraform-vm-id.outputs.stdout }}
+          # The VM reports the outcome of the deployment (i.e. of the
+          # ansible run) as a commit status on the deployed commit: wait
+          # for it instead of polling an object store for a status file.
+          for attempt in $(seq 1 60); do
+            STATE=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/status" \
+                    --jq ".statuses[]? | select(.context == \"${CONTEXT}\") | .state" || true)
+            case "$STATE" in
+              success)
+                echo "Deployment succeeded"
+                exit 0
+                ;;
+              failure|error)
+                echo "::error::Deployment failed, check the PR comment and Slack for the ansible log"
+                exit 1
+                ;;
+            esac
+            echo "Waiting for the deployment to finish (${attempt}/60)..."
+            sleep 30
+          done
+          echo "::error::Timed out after 30 minutes waiting for the deployment status"
+          exit 1

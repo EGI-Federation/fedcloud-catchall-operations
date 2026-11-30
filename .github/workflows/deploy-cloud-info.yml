@@ -13,10 +13,13 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
+  # the deployed VM uses the workflow token to report the deployment
+  # result as a commit status
+  statuses: write
 
 jobs:
   deploy:
-    uses: $/.github/workflows/deploy.yml
+    uses: ./.github/workflows/deploy.yml
     with:
       dir: "deploy/cloud-info"
       tags: "cloud-info,docker"
