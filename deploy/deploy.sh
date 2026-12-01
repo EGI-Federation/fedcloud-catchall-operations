@@ -7,6 +7,13 @@
 # - tags for the ansible configuration
 # - the SHORT_SHA used for pulling the docker image to use
 # - a SLACK_WEBHOOK_URL to report on the status
+# - the NSUPDATE host to update the IP of the VM
+#
+# The result is reported to GitHub as a commit status (context taken from
+# the DEPLOY_CONTEXT environment variable) so that the workflow that
+# triggered the deployment can wait for it instead of polling for a status
+# file in an object store. DEPLOY_RUN_URL, if set, is used as the target
+# URL of the status.
 set -e
 
 OAUTH_TOKEN="$1"
@@ -16,6 +23,38 @@ TAGS="$4"
 SHORT_SHA="$5"
 SLACK_WEBHOOK_URL="$6"
 NSUPDATE_HOST="$7"
+
+DEPLOY_CONTEXT="${DEPLOY_CONTEXT:-deploy}"
+DEPLOY_RUN_URL="${DEPLOY_RUN_URL:-}"
+
+# Report the deployment status to GitHub as a commit status. The workflow
+# that triggered the deployment waits for it to decide whether the
+# deployment succeeded.
+STATUS_POSTED=0
+post_status() {
+	# $1: success or failure; $2: short description
+	STATUS_BODY="$(jq -n --arg state "$1" \
+		--arg context "$DEPLOY_CONTEXT" \
+		--arg description "$2" \
+		--arg target_url "$DEPLOY_RUN_URL" \
+		'{state: $state, context: $context, description: $description}
+			+ (if $target_url == "" then {} else {target_url: $target_url} end)')"
+	if curl -sf -X POST \
+		-H "Authorization: token $OAUTH_TOKEN" \
+		-H "Accept: application/vnd.github.v3+json" \
+		"https://api.github.com/repos/EGI-Federation/fedcloud-catchall-operations/statuses/$COMMIT_SHA" \
+		-d "$STATUS_BODY" >/dev/null; then
+		STATUS_POSTED=1
+	else
+		echo "WARNING: could not report deployment status to GitHub" >&2
+	fi
+}
+
+# Make sure GitHub learns about early exits of this script: the workflow
+# would otherwise only fail on its timeout.
+trap 'if [ "$STATUS_POSTED" -eq 0 ]; then
+	post_status failure "deployment script exited unexpectedly"
+fi' EXIT
 
 # create a virtual env for fedcloudclient
 python3 -m venv "$PWD/.venv"
@@ -74,10 +113,12 @@ if ansible-playbook -i inventory.yaml \
 	status_summary="success"
 	color="#6DBF59"
 	header="Successful deployment :rocket:"
+	post_status success "deployment succeeded"
 else
 	status_summary="fail"
 	color="#EA4F47"
 	header="Failed deployment :boom:"
+	post_status failure "deployment failed, see PR comment for the log"
 fi
 
 # make sure the container user (1999) can access the files

@@ -15,10 +15,8 @@ users:
 packages:
   - git
   - jq
-  - python3-openstackclient
   - python3-pip
   - python3-venv
-  - retry
 
 snap:
   commands:
@@ -32,8 +30,6 @@ write_files:
       mkdir -p /var/tmp/egi
       cd /var/tmp/egi || exit
 
-      systemctl start notify
-
       # Valid GitHub token to access the repo
       OAUTH_TOKEN="%TOKEN%"
       SLACK_WEBHOOK_URL="%SLACK_WEBHOOK_URL%"
@@ -42,6 +38,10 @@ write_files:
       FEDCLOUD_LOCKER_TOKEN="%FEDCLOUD_LOCKER_TOKEN%"
       TAGS="%TAGS%"
       NSUPDATE_HOST="%NSUPDATE_HOST%"
+      # context of the commit status reporting the deployment result and
+      # workflow run that triggered the deployment
+      export DEPLOY_CONTEXT="%CONTEXT%"
+      export DEPLOY_RUN_URL="%RUN_URL%"
 
       # get the repo code and untar at cwd
       curl -L -H "Accept: application/vnd.github.v3+raw" \
@@ -53,33 +53,6 @@ write_files:
                   "$NSUPDATE_HOST"
     path: /var/lib/cloud/scripts/per-boot/deploy.sh
     permissions: "0755"
-  - content: |
-      #!/bin/sh
-
-      mkdir -p /var/tmp/egi
-      VM_ID="$(cloud-init query instance_id)"
-
-      cloud-init status --wait -l > "/var/tmp/egi/$VM_ID"
-      # try 10 times, otherwise just die
-      PATH="/var/tmp/egi/deploy/.venv/bin/:$PATH"
-      retry -t 10 -d 90 -- openstack --os-cloud backend object create \
-            --name "$VM_ID" fedcloud-catchall "/var/tmp/egi/$VM_ID"
-    path: /usr/local/bin/notify.sh
-    permissions: "0755"
-  - content: |
-      [Unit]
-      Description=Notify the github action
-
-      [Service]
-      ExecStart=/usr/local/bin/notify.sh
-
-      [Install]
-      WantedBy=multi-user.target
-    path: /etc/systemd/system/notify.service
-  - content: "%CLOUDS_YAML%"
-    encoding: base64
-    path: /etc/openstack/clouds.yaml
-    permissions: "0644"
   - content: |
       # Created by cloud-init
       #
