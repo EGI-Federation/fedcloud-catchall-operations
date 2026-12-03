@@ -6,12 +6,9 @@ on:
   # IE semantic releases with version changes.
   # Release configuration is in `.semrel.yaml`
   # Release is governed and executed by semrel
-  # release:
-  #   types:
-  #     - released
-  push:
-    branches:
-      - main
+  release:
+    types:
+      - released
   pull_request:
     paths:
       - "deploy/**"

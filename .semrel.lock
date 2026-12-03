@@ -1,0 +1,71 @@
+{
+  "semrelLockVersion": 1,
+  "updatedAt": "2026-12-03T14:06:30Z",
+  "plugins": [
+    {
+      "binaryName": "semrel-plugin-conventional",
+      "ref": "@semrel/analyzer-conventional",
+      "version": "0.4.21",
+      "checksums": {
+        "darwin_amd64": "7f6c57c46c59fe0118bd5b3a969d257f078dc523d9500f20bd1fb937035cb222",
+        "darwin_arm64": "38622281e0fbea75a0f8dd8aa6826781e94f53dbdd049b2f628487eb55c29a93",
+        "linux_amd64": "9547139f5087be9dcd1c68af5781af8adc73a56b1232444ab51a70e4fbbc98a7",
+        "linux_arm64": "5575129609041dfa523ad0e65478f3b0610f22d7b0d336181f85b3e985e41935",
+        "windows_amd64": "bb48034dd45075fa91faeb4cf107afa6551164a5b8240ba32507f9009f469681",
+        "windows_arm64": "64ba63dadce2b3caa67d2fddc09f3f41ec8c752e93aaec76152212c479d2b2fe"
+      }
+    },
+    {
+      "binaryName": "semrel-plugin-changelog-md",
+      "ref": "@semrel/generator-changelog-md",
+      "version": "0.8.20",
+      "checksums": {
+        "darwin_amd64": "0b19d3046ef5ff3f72c7a590341313219c64adad0b87e356a0694e973635b73b",
+        "darwin_arm64": "78a7d2de9681b22fcd3346a0bfa6a889eb70da8407a6075858c9e28fd31d06b4",
+        "linux_amd64": "b76c098a6c71ca06f4bef7a27a03203128b458573ea685d34dea77dbbca390f9",
+        "linux_arm64": "a97d5b78815d0415c534ba5153483309f868250ae7e75bb827e540225ab7f028",
+        "windows_amd64": "7d543b80ae17e1424f60198da333616f8d71571e314ad3a24a3c145d48185079",
+        "windows_arm64": "5e549016f99fb7ba488abd8064be4a7b4beddd20dcece37edf013cb3a3bfa554"
+      }
+    },
+    {
+      "binaryName": "semrel-plugin-release-notes",
+      "ref": "@semrel/generator-release-notes",
+      "version": "0.7.17",
+      "checksums": {
+        "darwin_amd64": "347434a58bb2fcb0b98dca2569cd5293e2e47875f198784e61cefad41efd9892",
+        "darwin_arm64": "16a8b2282171d9172259d324c2d7efd20b8d4bc88b4d9692848370bb814e8d78",
+        "linux_amd64": "d77aa96834a065dd62e036faabf1c78003b95753db4bef4f5e746d1c20a5fa7f",
+        "linux_arm64": "c1db20465d1bc7d618fa5f13e60fda97b3b066bc1c973cfed7bd7de5a36f31d0",
+        "windows_amd64": "8c9c16a7fa317250061bb0b4df19594addf32a8c94e3a54dbe9323557b56c473",
+        "windows_arm64": "19dd3854d549d613bbbeee4e19f29d00fa01119895b28ffa7aa10810071462e0"
+      }
+    },
+    {
+      "binaryName": "semrel-plugin-git",
+      "ref": "@semrel/provider-git",
+      "version": "0.6.8",
+      "checksums": {
+        "darwin_amd64": "13225843fc012aa09753d71f8ba03871500565faf08485caf953f98b7402af3a",
+        "darwin_arm64": "b4802bde5298504fff84daea11fdf7d883c27dcf1ec0026671e04e1171b84e5b",
+        "linux_amd64": "ed2567846f406c6bb51ce508ec93ad968711de52a64cd6bc1a85dccfef3ba298",
+        "linux_arm64": "8ef2b41425e99d427beb30198ed12acb922958383f5df2db0fc01cb6ad73bf5f",
+        "windows_amd64": "2ccb6774ff26ab15f8bd23f42c8d8d5f6647ce8965ec0f6b9a6bb56a92e1874f",
+        "windows_arm64": "2ba167b268937f7dbaac2d11b0704435e71d2173a17ba2c5c226fc3da3497692"
+      }
+    },
+    {
+      "binaryName": "semrel-plugin-github",
+      "ref": "@semrel/provider-github",
+      "version": "0.6.20",
+      "checksums": {
+        "darwin_amd64": "c4ced41308b36a86223ca13d8441e2566a248a579bffd39d224b49fe00f00169",
+        "darwin_arm64": "b5409708d0a6d41742bcac815762ab4b9ca611fd16b5f1ca50c772e7562db7f7",
+        "linux_amd64": "44711590dd038c8bc521a30fbb1d3e6f9b5775068703cfcdd27348b2f7270ade",
+        "linux_arm64": "d016f6b07b46e8c30678d10ecab5a0b2aad9823c05b5ddd0e3e5440c4ccc6683",
+        "windows_amd64": "3668db989da648ccba5460a9aab125ddddbd8bb8b986341a1387420ab7b40a88",
+        "windows_arm64": "7db1631d3eca5379165c99d56cbfe156617b284719de0175187e362fd8894bba"
+      }
+    }
+  ]
+}

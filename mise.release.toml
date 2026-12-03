@@ -6,4 +6,8 @@
 
 [tasks.release]
 description = "Run a semantic release"
-run = "semrel release"
+run = """
+# install pinned plugins from .semrel.lock (no registry resolution at run time)
+semrel plugin restore
+semrel release
+"""

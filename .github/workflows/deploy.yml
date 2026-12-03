@@ -168,7 +168,8 @@ jobs:
         run: exit 1
       - name: Terraform Apply
         id: terraform-apply
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        # only deploy on actual releases, not on PRs
+        if: github.event_name == 'release'
         run: |
           cd "${INPUTS_DIR}"
           terraform apply -auto-approve
@@ -177,7 +178,7 @@ jobs:
           AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
           AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY}}
       - name: Wait for the deployment result
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           CONTEXT: "deploy-${{ inputs.env }}"
