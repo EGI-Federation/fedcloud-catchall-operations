@@ -36,8 +36,12 @@ permissions:
   issues: write
   contents: read
   pull-requests: write
-  # read the commit statuses posted by the VMs with the deployment result
-  statuses: read
+  # The job token handed over to the deployed VMs is scoped by this
+  # permissions block (not by the caller workflows'), and the VMs use it
+  # to post the deployment result as a commit status: write access is
+  # needed here. The wait step below only reads the statuses, but there
+  # is a single token for the job.
+  statuses: write
 
 jobs:
   terraform:

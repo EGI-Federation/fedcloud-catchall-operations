@@ -39,15 +39,24 @@ post_status() {
 		--arg target_url "$DEPLOY_RUN_URL" \
 		'{state: $state, context: $context, description: $description}
 			+ (if $target_url == "" then {} else {target_url: $target_url} end)')"
-	if curl -sf -X POST \
+	# keep the response body around: GitHub's error messages (e.g. missing
+	# token permissions) explain why a status could not be posted
+	STATUS_RESPONSE="$(mktemp)"
+	HTTP_CODE="$(curl -s -o "$STATUS_RESPONSE" -w '%{http_code}' -X POST \
 		-H "Authorization: token $OAUTH_TOKEN" \
 		-H "Accept: application/vnd.github.v3+json" \
 		"https://api.github.com/repos/EGI-Federation/fedcloud-catchall-operations/statuses/$COMMIT_SHA" \
-		-d "$STATUS_BODY" >/dev/null; then
-		STATUS_POSTED=1
-	else
-		echo "WARNING: could not report deployment status to GitHub" >&2
-	fi
+		-d "$STATUS_BODY" || true)"
+	case "$HTTP_CODE" in
+		2*)
+			STATUS_POSTED=1
+			;;
+		*)
+			echo "WARNING: could not report deployment status to GitHub (HTTP $HTTP_CODE):" >&2
+			cat "$STATUS_RESPONSE" >&2
+			;;
+	esac
+	rm -f "$STATUS_RESPONSE"
 }
 
 # Make sure GitHub learns about early exits of this script: the workflow
