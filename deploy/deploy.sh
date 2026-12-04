@@ -171,7 +171,7 @@ cat >slack_body.json <<EOF
           "type": "section",
           "text": {
             "type": "mrkdwn",
-            "text": "fedcloud-catchall deployment was completed for <$comment_url| PR \`#$ISSUE_NUMBER\`> "
+            "text": "fedcloud-catchall deployment was completed for $DEPLOY-CONTEXT <$comment_url| PR \`#$ISSUE_NUMBER\`>"
           }
         }
       ]
