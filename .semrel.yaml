@@ -48,8 +48,10 @@ plugins:
   - uses: "@semrel/generator-changelog-md"
     args:
       file: CHANGELOG.md
+      max_commits: "100"
   - uses: "@semrel/generator-release-notes"
   # - uses: "@semrel/hook-slack"
 
 # Uncomment to enable additional features:
-commit_changelog: true # commit CHANGELOG.md before tagging
+# commit CHANGELOG.md before tagging
+commit_changelog: true

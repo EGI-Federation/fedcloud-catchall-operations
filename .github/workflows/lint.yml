@@ -43,7 +43,7 @@ jobs:
           VALIDATE_PYTHON_PYLINT: false
           # conflicts with black
           VALIDATE_PYTHON_RUFF_FORMAT: false
-          # Disabling this file as it gets confused
-          FILTER_REGEX_EXCLUDE: ".*.env.j2"
+          # Disabling these files as they get confused or are generated
+          FILTER_REGEX_EXCLUDE: ".*.env.j2|CHANGELOG.md"
           # Fix clone errors found in PR 575
           LINTER_RULES_PATH: ".github/linters"

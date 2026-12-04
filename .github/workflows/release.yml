@@ -1,3 +1,6 @@
+---
+name: Release
+
 on:
   push:
     branches:
@@ -19,10 +22,17 @@ jobs:
         # - the mise configuration to provision necessary tooling consistently.
         with:
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
       - name: Add Tooling
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           install: true
+      - name: Config git
+        run: |
+          git config --global user.email "egibot@egi.eu"
+          git config --global user.name "egibot"
       - name: Release
-        run: mise tasks run release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mise tasks run release
