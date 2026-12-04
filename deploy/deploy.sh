@@ -48,13 +48,13 @@ post_status() {
 		"https://api.github.com/repos/EGI-Federation/fedcloud-catchall-operations/statuses/$COMMIT_SHA" \
 		-d "$STATUS_BODY" || true)"
 	case "$HTTP_CODE" in
-		2*)
-			STATUS_POSTED=1
-			;;
-		*)
-			echo "WARNING: could not report deployment status to GitHub (HTTP $HTTP_CODE):" >&2
-			cat "$STATUS_RESPONSE" >&2
-			;;
+	2*)
+		STATUS_POSTED=1
+		;;
+	*)
+		echo "WARNING: could not report deployment status to GitHub (HTTP $HTTP_CODE):" >&2
+		cat "$STATUS_RESPONSE" >&2
+		;;
 	esac
 	rm -f "$STATUS_RESPONSE"
 }
