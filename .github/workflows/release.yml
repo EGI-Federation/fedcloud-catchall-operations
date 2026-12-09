@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
       - name: Add Tooling
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
         with:
           install: true
       - name: Config git
