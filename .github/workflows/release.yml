@@ -16,17 +16,6 @@ jobs:
       # MISE_ENV will pick up mise.release.toml
       MISE_ENV: release
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # Checking out the repository will provide us with:
-        # - the commit history needed for the release computation
-        # - the mise configuration to provision necessary tooling consistently.
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Add Tooling
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
-        with:
-          install: true
       - name: Generate a token for pushing
         id: generate-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -34,6 +23,18 @@ jobs:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Checking out the repository will provide us with:
+        # - the commit history needed for the release computation
+        # - the mise configuration to provision necessary tooling consistently.
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+          token: ${{ steps.generate-token.outputs.token }}
+      - name: Add Tooling
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
+        with:
+          install: true
       - name: Config git
         run: |
           git config --global user.email "egibot@egi.eu"
