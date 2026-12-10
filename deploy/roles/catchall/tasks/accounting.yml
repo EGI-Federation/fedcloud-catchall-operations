@@ -39,7 +39,7 @@
     hour: "{{ accounting_cron.hour }}"
     user: root
     job: >
-      flock -n -w {{ accounting_cron.timeout }} /var/lock/sync
+      flock -n -w {{ accounting_cron.timeout }} /var/lock/egi-accounting
       docker run --rm -v /etc/egi:/etc/egi:ro
       -v /etc/egi/sites:{{ site_config_mountpoint }}:ro
       -v /var/cache/egi/accounting:/var/spool/egi
