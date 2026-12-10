@@ -1,3 +1,6 @@
+---
+name: Release
+
 on:
   push:
     branches:
@@ -21,8 +24,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Add Tooling
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
         with:
           install: true
+      - name: Generate a token for pushing
+        id: generate-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Config git
+        run: |
+          git config --global user.email "egibot@egi.eu"
+          git config --global user.name "egibot"
       - name: Release
-        run: mise tasks run release
+        env:
+          GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+        run: |
+          mise tasks run release

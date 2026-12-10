@@ -46,9 +46,11 @@ status so that the workflow fails quickly instead of timing out.
   on the commit and in the PR where it can also be required in branch
   protection.
 - The VM needs a GitHub token able to create commit statuses; the workflow
-  token is reused (the caller workflows grant `statuses: write`). The
-  token only lives for the duration of the workflow run, which matches the
-  30 minutes the workflow waits for the status.
+  token is reused. The job token is scoped by the `permissions` of the
+  called reusable workflow (`deploy.yml`) rather than by the caller
+  workflows', so `deploy.yml` itself must also grant `statuses: write` for
+  this to work. The token only lives for the duration of the workflow run,
+  which matches the 30 minutes the workflow waits for the status.
 - If the VM dies before reporting anything, the workflow fails on
   timeout. The full Ansible log remains available in the PR comment and
   the Slack notification.
