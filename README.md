@@ -62,8 +62,9 @@ The secret store is accessed using a valid Check-n access token.
 
 ## Docker containers
 
-Components are run as containers, which if not available upstream, are generated
-in this repository.
+All components are run within a single container image that includes the
+needed upstream tools plus a set of python and shell wrappers to run them from
+this repository.
 
 ## Deployment
 
