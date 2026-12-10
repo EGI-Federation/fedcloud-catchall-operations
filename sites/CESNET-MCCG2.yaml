@@ -9,7 +9,7 @@ vos:
   - name: ops
     auth:
       project_id: 396c67a5f5bf4188b601927dbe51f386
-  - name: envri-vre
+  - name: vo.envrihub.eu
     auth:
       project_id: 1561ad2c9e974ae9840d413b4bdea699
   - name: biomed
