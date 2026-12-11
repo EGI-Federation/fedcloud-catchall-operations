@@ -1,3 +1,17 @@
+## v0.3.0 (2026-12-11)
+
+### Features
+
+* **sites:** add project id supporting VO epos-eric on second fedcloud.srce.hr service (#703)
+
+### Bug Fixes
+
+* **release:** use the same credentials everywhere (#701)
+
+### Other Changes
+
+* **release:** make sure we can comment on PRs (#702)
+
 ## v0.1.0 (2026-12-02)
 
 ### Features
