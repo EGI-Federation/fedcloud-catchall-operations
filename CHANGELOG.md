@@ -1,3 +1,9 @@
+## v0.4.0 (2026-12-11)
+
+### Features
+
+* CESNET-MCCG2 now supports enmr.eu VO (#705)
+
 ## v0.3.1 (2026-12-11)
 
 ### Bug Fixes
