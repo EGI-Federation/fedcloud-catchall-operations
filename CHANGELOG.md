@@ -1,3 +1,9 @@
+## v0.3.1 (2026-12-11)
+
+### Bug Fixes
+
+* **deploy:** pin fedcloud client (#704)
+
 ## v0.3.0 (2026-12-11)
 
 ### Features
