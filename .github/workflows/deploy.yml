@@ -69,7 +69,7 @@ jobs:
           curl -L https://github.com/stedolan/jq/releases/download/jq-1.6/jq-linux64 > jq
           chmod +x jq
           # Forcing the use of fedcloudclient integrated with cloud-info-api
-          pip install simplejson yq git+https://github.com/enolfc/fedcloudclient.git@cloud-info
+          pip install simplejson yq fedcloudclient==1.4.7
       - name: Configure providers access
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
