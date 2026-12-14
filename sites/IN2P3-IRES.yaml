@@ -13,6 +13,9 @@ vos:
   - name: biomed
     auth:
       project_id: 3a43bcf92f954d79ac1dcf07c5833e49
+  - name: cloud.egi.eu
+    auth:
+      project_id: 19bc2cb70bd64548ae3e5b57f3738422
   - name: cms
     auth:
       project_id: 187caf7c40a2463390b59b3970f2048d
