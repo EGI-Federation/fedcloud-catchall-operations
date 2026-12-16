@@ -1,3 +1,9 @@
+## v0.5.0 (2026-12-16)
+
+### Features
+
+* **sites:** add cloud.egi.eu VO to IN2P3-IRES (#706)
+
 ## v0.4.0 (2026-12-11)
 
 ### Features
