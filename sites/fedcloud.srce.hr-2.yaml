@@ -19,3 +19,6 @@ vos:
   - name: vo.greendigit.egi.eu
     auth:
       project_id: 1c25975e31314b6387803fcba89a677e
+  - name: vo.epos-eric.eu
+    auth:
+      project_id: e4d4508fcc564408a1aeda3a0317ea78

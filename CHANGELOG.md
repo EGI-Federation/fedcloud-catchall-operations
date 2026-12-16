@@ -1,3 +1,29 @@
+## v0.4.0 (2026-12-11)
+
+### Features
+
+* CESNET-MCCG2 now supports enmr.eu VO (#705)
+
+## v0.3.1 (2026-12-11)
+
+### Bug Fixes
+
+* **deploy:** pin fedcloud client (#704)
+
+## v0.3.0 (2026-12-11)
+
+### Features
+
+* **sites:** add project id supporting VO epos-eric on second fedcloud.srce.hr service (#703)
+
+### Bug Fixes
+
+* **release:** use the same credentials everywhere (#701)
+
+### Other Changes
+
+* **release:** make sure we can comment on PRs (#702)
+
 ## v0.1.0 (2026-12-02)
 
 ### Features
