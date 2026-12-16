@@ -1721,7 +1721,7 @@ wheels = [
 
 [[package]]
 name = "python-glanceclient"
-version = "4.13.0"
+version = "4.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "keystoneauth1" },
@@ -1734,9 +1734,9 @@ dependencies = [
     { name = "warlock" },
     { name = "wrapt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/66/ea/d65c3c097d1ab72aca5fde2149fd35f70d08521473711acb82a3f8af0abf/python_glanceclient-4.13.0.tar.gz", hash = "sha256:fa3359bc8bd93e7aebca372dafec8e19003b4c1f64499e2eb82b2771da8fa41c", size = 207246, upload-time = "2026-08-27T10:29:47.17Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6a/1d/07190e9104876c96a671f39fcdda8c3ac6daa8dbc2657c35b1d376b39c83/python_glanceclient-4.14.0.tar.gz", hash = "sha256:3b619250228b62b69d743efd3114c280fdf7f850d5599dd749e3426ce24200ad", size = 209323, upload-time = "2026-11-24T13:41:01.302Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/14/13/cbc946c3dd3a6a3c7fc973bcd08e4628da639a0d52f4ed40254ee8e5305c/python_glanceclient-4.13.0-py3-none-any.whl", hash = "sha256:eadbf8444dba65d396c07dd701d773f1bcc3eb9a233379e22409261227c5b88d", size = 203712, upload-time = "2026-08-27T10:29:45.732Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/b1/972840d76f133ba1321245bdba287b893d4f1416a0dadccc423a0def80bd/python_glanceclient-4.14.0-py3-none-any.whl", hash = "sha256:ce0a0ce86b9aa03f240548482042db10aed8f9422c17acf9d442d7b302d4b003", size = 205144, upload-time = "2026-11-24T13:41:00.045Z" },
 ]
 
 [[package]]
