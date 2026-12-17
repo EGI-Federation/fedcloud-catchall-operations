@@ -69,9 +69,18 @@ fi' EXIT
 python3 -m venv "$PWD/.venv"
 "$PWD/.venv/bin/python" -m pip install fedcloudclient==1.4.7
 
-TMP_SECRETS="$(mktemp)"
-"$PWD/.venv/bin/fedcloud" secret get --locker-token "$FEDCLOUD_SECRET_LOCKER" \
-	deploy data >"$TMP_SECRETS" && mv "$TMP_SECRETS" secrets.yaml
+OIDC_TOKEN=$("$PWD/.venv/bin/fedcloud" secret get --locker-token "$FEDCLOUD_SECRET_LOCKER" deploy token)
+
+if [ -n "$OIDC_TOKEN" ]; then
+	TMP_SECRETS="$(mktemp)"
+	"$PWD/.venv/bin/fedcloud" secret get --oidc-access-token "$OIDC_TOKEN" \
+		fedcloud-catchall -f YAML >"$TMP_SECRETS" && mv "$TMP_SECRETS" secrets.yaml
+fi
+
+if [ ! -f secrets.yaml ]; then
+	echo "Can't continue without secrets"
+	exit 1
+fi
 
 cat >>extra-vars.yaml <<EOF
 cloud_info_image: "ghcr.io/egi-federation/fedcloud-catchall:sha-$SHORT_SHA"

@@ -32,29 +32,15 @@ OS_AUTH_TYPE="$SITE_AUTH_TYPE" cloud-info-provider-service \
 
 # Publish to object
 if test -s "$SITE_INFO_FILE"; then
-	if test "$SWIFT_SITE_NAME" != ""; then
-		token-generator --config-dir /etc/egi "$ACCESS_TOKEN_FILE"
-		OIDC_ACCESS_TOKEN=$(cat "$ACCESS_TOKEN_FILE")
-		export OIDC_ACCESS_TOKEN
-		export EGI_VO="$SWIFT_VO_NAME"
-		SWIFT_URL=$(/fedcloud/bin/fedcloud openstack \
-			--site "$SWIFT_SITE_NAME" \
-			--oidc-access-token "$OIDC_ACCESS_TOKEN" \
-			catalog show swift -f json |
-			jq -r '(.endpoints[] | select(.interface=="public")).url')
-		export RCLONE_CONFIG_REMOTE_TYPE="swift"
-		export RCLONE_CONFIG_REMOTE_ENV_AUTH="false"
-		export RCLONE_CONFIG_REMOTE_STORAGE_URL="$SWIFT_URL"
-		eval "$(/fedcloud/bin/fedcloud site env \
-			--oidc-access-token "$OIDC_ACCESS_TOKEN" \
-			--site "$SWIFT_SITE_NAME")"
-		export RCLONE_CONFIG_REMOTE_AUTH_URL="$OS_AUTH_URL"
-		OS_AUTH_TOKEN=$(/fedcloud/bin/fedcloud openstack \
-			--oidc-access-token "$OIDC_ACCESS_TOKEN" \
-			--site "$SWIFT_SITE_NAME" token issue -c id -f value)
-		export RCLONE_CONFIG_REMOTE_AUTH_TOKEN="$OS_AUTH_TOKEN"
-		rclone mkdir "remote:$SWIFT_CONTAINER_NAME"
-		rclone copy "$SITE_INFO_FILE" "remote:$SWIFT_CONTAINER_NAME"
+	if test "$S3_BUCKET" != ""; then
+		# expects some vars to be there already:
+		# - RCLONE_S3_PROVIDER=Other
+		# - RCLONE_S3_ENDPOINT=<s3 host name>
+		# - AWS_ACCESS_KEY and AWS_SECRET_KEY
+		export RCLONE_CONFIG_REMOTE_TYPE=s3
+		export RCLONE_CONFIG_REMOTE_ENV_AUTH=true
+		rclone mkdir "remote:$S3_BUCKET"
+		rclone copy "$SITE_INFO_FILE" "remote:$S3_BUCKET"
 		echo "Upload completed!"
 	fi
 fi

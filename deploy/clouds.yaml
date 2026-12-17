@@ -1,16 +1,7 @@
 ---
-backend_token: &bt "backend_secret"
 deploy_token: &dt "deploy_secret"
 
 clouds:
-  backend:
-    site: NCG-INGRID-PT
-    vo: cloud.egi.eu
-    auth_type: token
-    auth:
-      auth_url: https://stratus.a.acnca.pt:5000
-      token: *bt
-      project_id: da96bf6ef8d249b98ea7239d4d39bfd9
   deploy:
     site: NCG-INGRID-PT
     vo: cloud.egi.eu
