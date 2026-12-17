@@ -6,6 +6,8 @@
 # Receives as parameter the directory where deployment configuration is
 # stored (deploy/cloud-info or deploy/image-sync)
 
+set -e
+
 WORKDIR="$1"
 pushd "$WORKDIR" || exit 1
 
@@ -25,18 +27,10 @@ OIDC_TOKEN=$(curl -X POST "https://aai.egi.eu/auth/realms/egi/protocol/openid-co
 echo "::add-mask::$OIDC_TOKEN"
 echo "::debug::Token obtained"
 cp ../clouds.yaml .
-BACKEND_SITE="$(yq -r .clouds.backend.site clouds.yaml)"
-BACKEND_VO="$(yq -r .clouds.backend.vo clouds.yaml)"
 EGI_SITE="$(yq -r .clouds.deploy.site clouds.yaml)"
 DEPLOY_VO="$(yq -r .clouds.deploy.vo clouds.yaml)"
-echo "::debug::Deploying at $EGI_SITE (vo: $DEPLOY_VO), \
-	backend at $BACKEND_SITE (vo: $BACKEND_VO)"
+echo "::debug::Deploying at $EGI_SITE (vo: $DEPLOY_VO)"
 echo "EGI_SITE=$EGI_SITE" >>"$GITHUB_ENV"
-fedcloud openstack token issue --oidc-access-token "$OIDC_TOKEN" \
-	--site "$BACKEND_SITE" --vo "$BACKEND_VO" -j >.fedcloud-output
-BACKEND_OS_TOKEN="$(jq -r '.[0].Result.id' <.fedcloud-output)"
-echo "::add-mask::$BACKEND_OS_TOKEN"
-sed -i -e "s/backend_secret/$BACKEND_OS_TOKEN/" clouds.yaml
 DEPLOY_OS_TOKEN="$(fedcloud openstack token issue \
 	--oidc-access-token "$OIDC_TOKEN" \
 	--site "$EGI_SITE" --vo "$DEPLOY_VO" -j | jq -r '.[0].Result.id')"
@@ -46,12 +40,16 @@ echo "::debug::Preparing OpenStack configuration for sites"
 sed -i -e "s/deploy_secret/$DEPLOY_OS_TOKEN/" clouds.yaml
 mkdir -p ~/.config/openstack
 touch ~/.config/openstack/secure.yaml
+
 FEDCLOUD_LOCKER_TOKEN="$(fedcloud secret locker create \
 	--oidc-access-token "$OIDC_TOKEN" \
 	--ttl 1h --num-uses 2)"
 echo "::add-mask::$FEDCLOUD_LOCKER_TOKEN"
+# the secret only contains the check-in token to get the actual secret
+# from EGI secrets at the VM - this token is max 1h long so the VM should
+# not take too long to get the actual content
 fedcloud secret put --locker-token "$FEDCLOUD_LOCKER_TOKEN" \
-	deploy "data=$ANSIBLE_SECRETS"
+	deploy "token=$OIDC_TOKEN"
 echo "FEDCLOUD_LOCKER_TOKEN=$FEDCLOUD_LOCKER_TOKEN" >>"$GITHUB_ENV"
 
 echo "::debug::Secret created"

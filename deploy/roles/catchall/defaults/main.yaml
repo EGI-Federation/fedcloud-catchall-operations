@@ -18,11 +18,12 @@ egi_group: "1999"
 # No site information as default
 sites: []
 
-# Empty swift configuration as default
-swift:
-  site:
-  vo:
-  container:
+# Empty s3 configuration as default
+s3:
+  endpoint:
+  aws_access_key:
+  aws_secret_key:
+  bucket:
 
 cloud_info_cron:
   minute: "4,34"
