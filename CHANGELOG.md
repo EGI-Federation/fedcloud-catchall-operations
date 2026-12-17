@@ -1,3 +1,18 @@
+## v0.5.1 (2026-12-17)
+
+### Bug Fixes
+
+* move to S3 backend instead of swift (#713)
+
+### Other Changes
+
+* **deps:** bump pyyaml from 6.0.3 to 6.0.4 (#710)
+* **deps:** bump python-glanceclient from 4.13.0 to 4.14.0 (#712)
+* **deps:** bump keystoneauth1 from 5.18.1 to 5.20.0 (#709)
+* **deps:** bump cryptography from 50.0.2 to 51.0.1 (#711)
+* **deps:** bump httpx from 0.28.1 to 0.29.0 (#708)
+* **deps:** bump jdx/mise-action from 5.5.0 to 5.6.0 (#707)
+
 ## v0.5.0 (2026-12-16)
 
 ### Features
